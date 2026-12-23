@@ -12,7 +12,7 @@ Welcome to Campuz360 (MentorBridge). You work in a **public monorepo** with **fo
 >    *Node 22+, pnpm, Git; Docker recommended*
 >    Docker is only needed for local `supabase start`.
 > 2. **Clone & read**
->    Architecture → boundaries → design → rules → your backlog section.
+>    Architecture → boundaries → design → rules → your backlog section → [`.cursor/README.md`](../.cursor/README.md).
 > 3. **Confirm ownership**
 >    Which three people own which `apps/<mfe>` folder?
 > 4. **Get env values**
@@ -55,12 +55,14 @@ pnpm dev
 > #### Allowed
 >
 > - Cursor, Antigravity, Copilot, Claude Code, etc.
-> - Point them at `AGENTS.md` + `docs/`
-> - Keep changes inside your MFE unless coordinated
+> - Point them at `AGENTS.md` + `docs/` + your `apps/<mfe>/docs/README.md`
+> - In Cursor, rules in `.cursor/rules/` load automatically — read [`.cursor/README.md`](../.cursor/README.md)
+> - Keep the story diff inside your MFE unless coordinated
 >
 > #### Required
 >
 > - Review every diff for RLS, secrets, and boundary violations
+> - Reject AI diffs that touch another app, Shell, `packages/*`, or the lockfile
 > - Explain the change in standup without reading the chat
 > - Follow [ai-agents.md](./ai-agents.md)
 

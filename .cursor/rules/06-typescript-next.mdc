@@ -1,0 +1,19 @@
+---
+description: TypeScript, Next.js App Router, and Server Action patterns
+globs: **/*.{ts,tsx}
+alwaysApply: false
+---
+
+# TypeScript / Next.js
+
+- Strict TypeScript; avoid `any`; prefer `interface` for object shapes
+- Functional components; boolean prefixes (`is`, `has`, `can`)
+- Named exports for components, hooks, and helpers
+- Next.js App Router files may default-export: `page.tsx`, `layout.tsx`, `not-found.tsx`, `manifest.ts`, `next.config.ts`, `middleware.ts`
+- Server Components + Server Actions first
+- Form Server Actions must return `void` / `Promise<void>` when passed to `<form action={...}>`
+- Shared inputs: Zod in `@campuz360/contracts`. Private inputs: app-local Zod inside the owning MFE
+- Use `@campuz360/auth` for Supabase clients — do not add a second helper per app
+- Early returns for auth and validation
+- Keep component/hook files under ~150 lines; extract helpers instead of growing god files
+- Match existing `app/actions.ts` + page patterns in the owning MFE

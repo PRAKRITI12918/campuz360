@@ -42,7 +42,8 @@ Canonical copies live in each app at `apps/<mfe>/docs/README.md` (also mirrored 
 - Root [`README.md`](../README.md) — setup commands
 - [`CONTRIBUTING.md`](../CONTRIBUTING.md) — PR entry point
 - [`SECURITY.md`](../SECURITY.md) — security checklist
-- [`.cursor/rules/`](../.cursor/rules/) — Cursor rules
+- [`.cursor/README.md`](../.cursor/README.md) — how docs, `AGENTS.md`, and Cursor rules fit together
+- [`.cursor/rules/`](../.cursor/rules/) — Cursor rules (always-on story scope + merge safety)
 - [`AGENTS.md`](../AGENTS.md) — short rules for any coding agent
 - [`CLAUDE.md`](../CLAUDE.md) — Claude Code pointer
 

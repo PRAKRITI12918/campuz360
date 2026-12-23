@@ -1,0 +1,17 @@
+---
+description: Shell host ownership — chrome, rewrites, handbook, no domain tables
+globs: apps/shell/**/*
+alwaysApply: false
+---
+
+# Shell host
+
+Shell owns the public URL space and chrome. It does not own leave, housing, events, communities, or identity tables.
+
+- Rewrites live in `apps/shell/next.config.ts`. Do not change prefixes or env var names on a remote MFE story.
+- Local ports: 3000 Shell … 3006 Pulse. Production remotes come from `NEXUS_URL`, `FLOW_URL`, `CONNECT_URL`, `SPHERE_URL`, `RESIDENCE_URL`, `PULSE_URL`.
+- Session and permission-aware nav use `@campuz360/auth` and `MODULES`. Nav filtering is UI only; each MFE still enforces on the server.
+- Handbook UI lives in `apps/shell/app/handbook/*` and `lib/handbook.ts`. Content comes from synced Markdown, not hand-edited `content/handbook` files.
+- Search may read Sphere/Pulse tables when permitted; it must not become those modules’ source of truth.
+- Do not import pages from other apps. Link with absolute paths (`/flow`, `/connect/notifications`).
+- A Shell story stays in `apps/shell/`. Do not “complete” a remote feature inside Shell.

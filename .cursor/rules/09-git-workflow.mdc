@@ -1,0 +1,21 @@
+---
+description: Git branches, commits, and pull requests for Campuz360 student teams
+alwaysApply: false
+---
+
+# Git and PR workflow
+
+Use this when the student asks to branch, commit, push, or open a PR.
+
+1. Branch: `<mfe>/<short-desc>` (example: `flow/leave-attachments`)
+2. Scope: one `apps/<mfe>` plus an optional new domain migration
+3. Shared packages: only if confirmed; PR body needs a **Design note**
+4. CI: `pnpm typecheck`, `pnpm test`, `pnpm build`
+5. Review: ask the owning team if the diff left the agreed folder
+
+Commit messages: short, imperative, why-focused.
+
+- `fix flow: block leave submit without reason`
+- `feat nexus: add org membership assignment`
+
+Do not commit `.env.local` or secrets. Do not force-push `main`. Do not mix two MFEs in one PR.

@@ -1,0 +1,27 @@
+---
+description: Campuz360 identity, locked stack, and read order for every session
+alwaysApply: true
+---
+
+# Campuz360 core
+
+Campuz360 is a pnpm + Turborepo monorepo of seven Next.js vertical MFEs composed by Shell HTTP rewrites and one shared Supabase project (Auth + Postgres + RLS).
+
+- Apps: `apps/{shell,nexus,flow,connect,sphere,residence,pulse}`
+- Shared packages only: `packages/{ui,auth,contracts,config}`
+- Composition: each remote keeps `basePath`; Shell rewrites. Do not introduce Module Federation.
+- Stack lock: Next.js App Router, TypeScript, Tailwind v4, Radix via `@campuz360/ui`, Zod, pnpm, Node 22+.
+- Brand: primary `#00b3ee`, system font stack, `p` at 12px. Use `@campuz360/ui`. No Google fonts or alternate palettes.
+- Auth: `@campuz360/auth`. Verify with `getUser()`. Authorize with permissions RPC / RLS. Never from `user_metadata`.
+- Secrets stay in `.env.local` or hosting env. Never commit them. Never put `service_role` in `NEXT_PUBLIC_*` or client code.
+- Hosting and Supabase belong to the cohort. Never hardcode cloud project IDs.
+
+Read order when implementing a story:
+
+1. `AGENTS.md`
+2. `docs/mfe-boundaries.md`
+3. `apps/<mfe>/docs/README.md`
+4. Matching section of `docs/feature-backlog.md`
+
+Humans own merges and demos. Keep diffs small and aligned to acceptance criteria.
+Follow `docs/` for architecture, design, and security.

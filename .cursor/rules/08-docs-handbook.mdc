@@ -1,0 +1,29 @@
+---
+description: Canonical docs vs generated handbook copies
+globs: docs/**/*,apps/*/docs/**/*,apps/shell/content/handbook/**/*,AGENTS.md,CLAUDE.md,.cursor/**/*
+alwaysApply: false
+---
+
+# Docs and handbook
+
+## Canonical sources
+
+- Platform handbook: `docs/*.md` (index: `docs/README.md`)
+- Module handbook: `apps/<mfe>/docs/README.md`
+- Portable agents: `AGENTS.md` (Claude: `CLAUDE.md`)
+- Cursor: `.cursor/rules/*.mdc` and `.cursor/README.md`
+
+## Generated — do not hand-edit
+
+- `docs/modules/<mfe>.md`
+- `apps/shell/content/handbook/**`
+
+After editing a canonical doc, run `pnpm handbook:sync`. For a module story, commit only that module’s mirrors.
+
+## Editing rules
+
+- A module story may update `apps/<mfe>/docs/README.md` when routes, tables, or “must not” changed
+- Platform `docs/*.md`, `AGENTS.md`, and `.cursor/rules` are mentor/architecture work unless the human asked
+- Flowdown in Shell `/handbook` renders callouts, steps, tabs, and Mermaid — keep that Markdown style
+- Do not put secrets, student personal data, or cloud project IDs in Markdown
+- If architecture changes, update `docs/` first, then the matching Cursor rule

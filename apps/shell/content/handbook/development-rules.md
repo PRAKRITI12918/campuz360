@@ -28,9 +28,9 @@ These rules apply to every student team and every AI-assisted change.
 > 1. **Branch**
 >    `<mfe>/<short-desc>` (e.g. `flow/leave-attachments`)
 > 2. **Scope**
->    Touch one `apps/<mfe>` when possible
+>    One story → one `apps/<mfe>`. New SQL only as a new `*_<mfe>_*.sql` migration.
 > 3. **Shared packages**
->    Add a **Design note** section in the PR body
+>    Only with a named request. Add a **Design note** section in the PR body
 > 4. **CI green**
 >    typecheck, test, build
 > 5. **Owners review**
@@ -82,7 +82,8 @@ Short, imperative, “why” focused:
 - Platform Markdown lives in `docs/`
 - Per-module handbooks live in `apps/<mfe>/docs/README.md` (Flowdown)
 - Shell renders both at `/handbook` with Flowdown
-- After editing either tree, sync the deployable copy (+ `docs/modules/` mirror):
+- Do not hand-edit generated copies: `docs/modules/` and `apps/shell/content/handbook/`
+- After editing either canonical tree, sync the deployable copy (+ `docs/modules/` mirror):
 
 ```bash
 pnpm handbook:sync
@@ -90,4 +91,4 @@ pnpm handbook:sync
 
 ## AI-assisted development
 
-Follow [`ai-agents.md`](./ai-agents.md) and root `AGENTS.md`. AI must not invent a new architecture, skip RLS, or hardcode secrets.
+Follow [`ai-agents.md`](./ai-agents.md), root `AGENTS.md`, and [`.cursor/README.md`](../.cursor/README.md). AI must not invent a new architecture, skip RLS, hardcode secrets, or leave the owning MFE on a story.

@@ -1,0 +1,21 @@
+---
+description: Supabase RLS, auth checks, migrations, and secret handling
+globs: supabase/**/*,packages/auth/**/*,apps/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Data and security
+
+- Enable RLS on every new `public` table in the **same** new migration
+- Use `@campuz360/auth` helpers; verify with `getUser()` on the server
+- Authorize with roles/permissions + `has_permission` / `get_user_permissions` / `userHasPermission`
+- Never authorize from `user_metadata`
+- Never expose `service_role` via `NEXT_PUBLIC_*` or client components
+- Hiding a button is not authorization — enforce on the server and in RLS
+- Audit Nexus role grants and suspensions in `audit_events`
+- Create SQL with `supabase migration new <mfe>_<change>` — do not invent filenames casually
+- New migrations only; never edit an applied migration
+- Keep SQL on this MFE’s table prefix
+- Grant RPC execute only when `authenticated` should call it
+- Cross-MFE notify: `create_notification` (respects `connect_preferences`)
+- Do not commit `.env.local`, anon secrets in docs examples, or hosting project IDs

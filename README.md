@@ -16,6 +16,7 @@ A MentorBridge teaching product. Students develop in a **public monorepo** with 
 | [docs/development-rules.md](./docs/development-rules.md) | Code & PR rules |
 | [docs/data-and-security.md](./docs/data-and-security.md) | RLS & secrets |
 | [docs/ai-agents.md](./docs/ai-agents.md) | Cursor / Antigravity / other AI tools |
+| [.cursor/README.md](./.cursor/README.md) | How docs, agent briefs, and Cursor rules are layered |
 | [AGENTS.md](./AGENTS.md) | Short rules every coding agent must load |
 | [SECURITY.md](./SECURITY.md) | Security checklist |
 

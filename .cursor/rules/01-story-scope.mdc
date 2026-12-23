@@ -1,0 +1,36 @@
+---
+description: One user story may change only the owning MFE
+alwaysApply: true
+---
+
+# Story scope
+
+A story belongs to **one** trio and **one** folder: `apps/<mfe>/`.
+
+## Procedure
+
+1. Name the owning MFE from the student’s words, the open folder, or the backlog. If it is unclear, ask. Do not guess and edit several apps.
+2. Read `apps/<mfe>/docs/README.md` and that MFE’s section in `docs/feature-backlog.md`.
+3. List intended paths before editing. If any path is outside the allow-list, stop and tell the student.
+4. Implement only inside the allow-list.
+5. Before finishing, check the diff: every file must be on the allow-list.
+
+## Allow-list for a module story
+
+- `apps/<mfe>/**` (code, tests, `package.json` only if the human asked to add a dependency)
+- `apps/<mfe>/docs/README.md` when the module handbook would otherwise be wrong
+- A **new** file `supabase/migrations/<timestamp>_<mfe>_<change>.sql` when the story needs tables, RLS, or RPCs for this domain
+
+## Out of scope unless the human names that exact path
+
+- Any other `apps/*` folder, including Shell
+- `packages/**`
+- Existing migrations (never rewrite applied SQL)
+- Other domains’ tables or prefixes
+- Root `package.json`, `pnpm-lock.yaml`, `turbo.json`, `.github/**`
+- Platform `docs/*.md`
+- Generated handbook copies (see merge-safety)
+
+Shared packages are closed for a normal story. New private Zod may live in the MFE. If the story cannot finish without changing an existing `@campuz360/contracts` schema or permission for this module, stop and ask the student to confirm that shared edit.
+
+Do not “helpfully” fix Shell nav, another team’s inbox, or a shared component while implementing a module story.

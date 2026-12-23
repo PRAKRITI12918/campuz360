@@ -1,0 +1,22 @@
+---
+description: Shared package ownership and additive API rules
+globs: packages/**/*
+alwaysApply: false
+---
+
+# Shared packages
+
+Touch `packages/**` only when the human explicitly asked for shared work.
+
+| Package | Who may change | Rule |
+| --- | --- | --- |
+| `@campuz360/ui` | Any team, mentor review preferred | Additive APIs; keep brand tokens |
+| `@campuz360/auth` | Mentor + Nexus lead | Announce breaking session changes |
+| `@campuz360/contracts` | Any team with a design note | Treat as a public contract |
+| `@campuz360/config` | Mentor | Rare changes |
+
+- Prefer adding a new export over renaming or removing an existing one
+- A contracts change that adds a permission key needs a Nexus seed migration and owning-team agreement — that is not a silent module-story edit
+- Do not fork helpers into an app to avoid a shared change; ask first
+- Do not edit another module’s Zod schema in `packages/contracts/src/schemas.ts`
+- After a shared edit, say so in the reply so the student can add a PR design note

@@ -1,0 +1,30 @@
+---
+description: Public monorepo merge hotspots and files students must not churn
+alwaysApply: true
+---
+
+# Merge safety
+
+This is a public teaching repo with folder ownership and no required branch protection. Parallel trios collide on shared files.
+
+## Do not touch on a module story
+
+- `pnpm-lock.yaml` and root `package.json` unless the human asked to add a workspace dependency
+- `turbo.json`, `pnpm-workspace.yaml`, CI workflows, `CODEOWNERS`
+- `apps/shell/next.config.ts` rewrites and remote URL env names
+- `packages/**`
+- Already-applied files in `supabase/migrations/`
+- Generated: `docs/modules/**`, `apps/shell/content/handbook/**` (edit the canonical source, then sync)
+- `.env`, `.env.local`, keys, project IDs
+
+## Habits that prevent collisions
+
+- One story, one MFE, one branch named `<mfe>/<short-desc>`
+- Pull `main` before starting; keep the branch short-lived
+- Do not add npm packages “for convenience”
+- Do not run repo-wide Prettier or drive-by refactors
+- Do not rewrite git history or force-push `main`
+- After `pnpm handbook:sync`, stage only this module’s copies: `docs/modules/<mfe>.md` and `apps/shell/content/handbook/modules/<mfe>.md`
+- If Shell `/handbook` must show a platform doc change, that is mentor/docs work, not a module story
+
+When a change truly needs a shared file, stop, name the file, and wait for the student to confirm.

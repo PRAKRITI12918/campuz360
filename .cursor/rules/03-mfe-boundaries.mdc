@@ -1,0 +1,35 @@
+---
+description: Per-MFE ownership, table prefixes, and cross-app communication
+alwaysApply: true
+---
+
+# MFE boundaries
+
+Each trio owns one app. Crossing a boundary needs the human to name the other folder.
+
+| MFE | Owns | Must not own |
+| --- | --- | --- |
+| Shell | Layout, nav, handbook, dashboard, search UI, 404/offline/PWA, rewrites | Domain tables |
+| Nexus | Auth UX, profiles, roles, orgs, directory, audit | Workflow / event / community data |
+| Flow | Requests, approvals, history, tasks | User directory, announcements |
+| Connect | Announcements, inbox, preferences, notify RPC | Leave rules, housing |
+| Sphere | Communities, posts, moderation | Events as source of truth |
+| Residence | Buildings, rooms, allocations, maintenance | Campus-wide news |
+| Pulse | Events, registration, attendance, calendar | Club membership |
+
+## Data prefixes
+
+- Nexus: `profiles`, `roles`, `permissions`, `user_roles`, `org_*`, `audit_events`
+- Flow `flow_*` · Connect `connect_*` · Sphere `sphere_*` · Residence `residence_*` · Pulse `pulse_*`
+
+## Integration rules
+
+- Do not import React components or Server Actions from another `apps/*` package
+- Cross-MFE links use absolute Shell paths (`/flow`, `/nexus/login`)
+- Unauthenticated remotes redirect with `shellUrl(NEXUS_LOGIN_PATH)` from `@campuz360/auth`
+- Remote pages wrap content in `ModuleChrome` from `@campuz360/ui` and keep `basePath`
+- Notify users through `create_notification` / Connect — do not invent a second inbox
+- Identity tables stay in Nexus
+- Permission keys live in `packages/contracts/src/permissions.ts`; do not add keys on a module story without a confirmed shared-package change
+
+Full matrix: `docs/mfe-boundaries.md`.
