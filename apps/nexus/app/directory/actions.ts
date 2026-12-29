@@ -4,7 +4,6 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createClient, getUser } from '@campuz360/auth/server';
 import { campusFail, campusNowIso, campusOk } from '@campuz360/ui';
-import { getActiveAdminForAction } from '../../lib/access';
 
 const unsuspendUserSchema = z.object({
   userId: z.string().uuid(),
@@ -68,9 +67,12 @@ export async function revokeRoleAction(formData: FormData) {
   const user = await getUser();
   if (!user) return campusFail('Sign in required');
 
-  const admin = await getActiveAdminForAction();
-  if (!admin) return campusFail('Not allowed', 'Only active Nexus admins can revoke roles.');
-  const { supabase } = admin;
+  const supabase = await createClient();
+  const { data: allowed } = await supabase.rpc('has_permission', {
+    p_user_id: user.id,
+    p_permission: 'nexus.admin',
+  });
+  if (!allowed) return campusFail('Not allowed', 'Only active Nexus admins can revoke roles.');
 
   const { data, error } = await supabase.rpc('nexus_revoke_role', {
     p_user_role_id: parsed.data.userRoleId,

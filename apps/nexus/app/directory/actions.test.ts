@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { revalidatePathMock, getUserMock, createClientMock, getActiveAdminForActionMock } = vi.hoisted(() => ({
+const { revalidatePathMock, getUserMock, createClientMock } = vi.hoisted(() => ({
   revalidatePathMock: vi.fn(),
   getUserMock: vi.fn(),
   createClientMock: vi.fn(),
-  getActiveAdminForActionMock: vi.fn(),
 }));
 
 vi.mock('next/cache', () => ({
@@ -14,10 +13,6 @@ vi.mock('next/cache', () => ({
 vi.mock('@campuz360/auth/server', () => ({
   getUser: getUserMock,
   createClient: createClientMock,
-}));
-
-vi.mock('../../lib/access', () => ({
-  getActiveAdminForAction: getActiveAdminForActionMock,
 }));
 
 import { revokeRoleAction, unsuspendUserAction } from './actions';
@@ -192,6 +187,7 @@ function makeRoleFormData(userRoleId?: string): FormData {
 }
 
 function makeRevokeSupabaseMock({
+  hasPermission = true,
   rpcData = {
     userRoleId: USER_ROLE_ID,
     userId: TARGET_ID,
@@ -204,6 +200,7 @@ function makeRevokeSupabaseMock({
   rpcError = null as { code?: string; message?: string } | null,
 } = {}) {
   const rpc = vi.fn((fn: string) => {
+    if (fn === 'has_permission') return Promise.resolve({ data: hasPermission, error: null });
     if (fn === 'nexus_revoke_role') return Promise.resolve({ data: rpcData, error: rpcError });
     throw new Error(`Unexpected rpc call: ${fn}`);
   });
@@ -220,7 +217,7 @@ describe('revokeRoleAction', () => {
     vi.clearAllMocks();
   });
 
-  it('rejects missing or invalid role-assignment IDs before calling auth or access guards', async () => {
+  it('rejects missing or invalid role-assignment IDs before calling auth or Supabase', async () => {
     const missingResult = await revokeRoleAction(makeRoleFormData());
     const invalidResult = await revokeRoleAction(makeRoleFormData('not-a-uuid'));
 
@@ -235,23 +232,24 @@ describe('revokeRoleAction', () => {
       description: 'Choose a valid role assignment.',
     });
     expect(getUserMock).not.toHaveBeenCalled();
-    expect(getActiveAdminForActionMock).not.toHaveBeenCalled();
+    expect(createClientMock).not.toHaveBeenCalled();
     expect(revalidatePathMock).not.toHaveBeenCalled();
   });
 
-  it('rejects signed-out callers before running the active-admin guard', async () => {
+  it('rejects signed-out callers before creating a Supabase client', async () => {
     getUserMock.mockResolvedValue(null);
 
     const result = await revokeRoleAction(makeRoleFormData(USER_ROLE_ID));
 
     expect(result).toEqual({ ok: false, title: 'Sign in required' });
-    expect(getActiveAdminForActionMock).not.toHaveBeenCalled();
+    expect(createClientMock).not.toHaveBeenCalled();
     expect(revalidatePathMock).not.toHaveBeenCalled();
   });
 
-  it('blocks suspended and non-admin callers when getActiveAdminForAction returns null', async () => {
+  it('blocks suspended and non-admin callers when has_permission returns false', async () => {
+    const { client, spies } = makeRevokeSupabaseMock({ hasPermission: false });
     getUserMock.mockResolvedValue({ id: ADMIN_ID });
-    getActiveAdminForActionMock.mockResolvedValue(null);
+    createClientMock.mockResolvedValue(client);
 
     const result = await revokeRoleAction(makeRoleFormData(USER_ROLE_ID));
 
@@ -260,13 +258,18 @@ describe('revokeRoleAction', () => {
       title: 'Not allowed',
       description: 'Only active Nexus admins can revoke roles.',
     });
-    expect(getActiveAdminForActionMock).toHaveBeenCalledTimes(1);
-    expect(createClientMock).not.toHaveBeenCalled();
+    expect(spies.rpc).toHaveBeenCalledTimes(1);
+    expect(spies.rpc).toHaveBeenCalledWith('has_permission', {
+      p_user_id: ADMIN_ID,
+      p_permission: 'nexus.admin',
+    });
+    expect(spies.rpc).not.toHaveBeenCalledWith('nexus_revoke_role', expect.anything());
     expect(revalidatePathMock).not.toHaveBeenCalled();
   });
 
   it('blocks revoking the last active Platform Admin with a friendly message', async () => {
     const { client, spies } = makeRevokeSupabaseMock({
+      hasPermission: true,
       rpcData: null,
       rpcError: {
         code: 'P0001',
@@ -274,7 +277,7 @@ describe('revokeRoleAction', () => {
       },
     });
     getUserMock.mockResolvedValue({ id: ADMIN_ID });
-    getActiveAdminForActionMock.mockResolvedValue({ user: { id: ADMIN_ID }, supabase: client });
+    createClientMock.mockResolvedValue(client);
 
     const result = await revokeRoleAction(makeRoleFormData(USER_ROLE_ID));
 
@@ -291,6 +294,7 @@ describe('revokeRoleAction', () => {
 
   it('allows self-revoke when another active Platform Admin exists', async () => {
     const { client, spies } = makeRevokeSupabaseMock({
+      hasPermission: true,
       rpcData: {
         userRoleId: USER_ROLE_ID,
         userId: ADMIN_ID,
@@ -302,7 +306,7 @@ describe('revokeRoleAction', () => {
       },
     });
     getUserMock.mockResolvedValue({ id: ADMIN_ID });
-    getActiveAdminForActionMock.mockResolvedValue({ user: { id: ADMIN_ID }, supabase: client });
+    createClientMock.mockResolvedValue(client);
 
     const result = await revokeRoleAction(makeRoleFormData(USER_ROLE_ID));
 
@@ -320,9 +324,9 @@ describe('revokeRoleAction', () => {
   });
 
   it('calls nexus_revoke_role with only the assignment ID and revalidates /directory and /admin/audit', async () => {
-    const { client, spies } = makeRevokeSupabaseMock();
+    const { client, spies } = makeRevokeSupabaseMock({ hasPermission: true });
     getUserMock.mockResolvedValue({ id: ADMIN_ID });
-    getActiveAdminForActionMock.mockResolvedValue({ user: { id: ADMIN_ID }, supabase: client });
+    createClientMock.mockResolvedValue(client);
 
     const formData = makeRoleFormData(USER_ROLE_ID);
     formData.set('userId', TARGET_ID);
@@ -346,11 +350,12 @@ describe('revokeRoleAction', () => {
 
   it('returns a safe failure toast without revalidating when the RPC fails', async () => {
     const { client } = makeRevokeSupabaseMock({
+      hasPermission: true,
       rpcData: null,
       rpcError: { code: 'XX000', message: 'internal database stack trace' },
     });
     getUserMock.mockResolvedValue({ id: ADMIN_ID });
-    getActiveAdminForActionMock.mockResolvedValue({ user: { id: ADMIN_ID }, supabase: client });
+    createClientMock.mockResolvedValue(client);
 
     const result = await revokeRoleAction(makeRoleFormData(USER_ROLE_ID));
 
