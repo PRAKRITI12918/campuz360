@@ -16,7 +16,7 @@ vi.mock('next/cache', () => ({
   revalidatePath: (...args: unknown[]) => revalidatePathMock(...args),
 }));
 
-import { createEventAction, registerAction } from './actions';
+import { cancelRegistrationAction, createEventAction, registerAction } from './actions';
 
 function makeEventForm(overrides: Record<string, string> = {}) {
   const formData = new FormData();
@@ -203,5 +203,132 @@ describe('registerAction', () => {
       description: 'Robotics Workshop is full. You are on the waiting list.',
       tone: 'warning',
     });
+  });
+});
+
+describe('cancelRegistrationAction', () => {
+  const EVENT_ID = '11111111-1111-4111-8111-111111111111';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('rejects unauthenticated requests without calling Supabase', async () => {
+    getUserMock.mockResolvedValue(null);
+    const result = await cancelRegistrationAction(makeRegisterForm(EVENT_ID));
+    expect(result).toEqual({ ok: false, title: 'Sign in required' });
+    expect(createClientMock).not.toHaveBeenCalled();
+    expect(revalidatePathMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects missing or invalid event IDs before calling Supabase', async () => {
+    getUserMock.mockResolvedValue({ id: 'user-1' });
+    expect(await cancelRegistrationAction(new FormData())).toEqual({
+      ok: false,
+      title: 'Could not cancel registration',
+      description: 'Invalid event.',
+    });
+    expect(await cancelRegistrationAction(makeRegisterForm('not-a-uuid'))).toEqual({
+      ok: false,
+      title: 'Could not cancel registration',
+      description: 'Invalid event.',
+    });
+    expect(createClientMock).not.toHaveBeenCalled();
+    expect(revalidatePathMock).not.toHaveBeenCalled();
+  });
+
+  it('calls pulse_cancel_registration with only eventId, ignores forged fields, and hides promotion details', async () => {
+    getUserMock.mockResolvedValue({ id: 'user-1' });
+    const rpcMock = vi.fn().mockResolvedValue({
+      data: { eventId: EVENT_ID, cancelled: true, previousStatus: 'registered', promoted: true },
+      error: null,
+    });
+    createClientMock.mockResolvedValue({ rpc: rpcMock });
+
+    const formData = makeRegisterForm(EVENT_ID);
+    formData.set('userId', 'forged-user');
+    formData.set('registrationId', 'forged-reg');
+    formData.set('promotedUserId', 'forged-promoted');
+
+    const result = await cancelRegistrationAction(formData);
+
+    expect(rpcMock).toHaveBeenCalledTimes(1);
+    expect(rpcMock).toHaveBeenCalledWith('pulse_cancel_registration', { p_event_id: EVENT_ID });
+    expect(result).toEqual({
+      ok: true,
+      title: 'Registration cancelled',
+      tone: 'info',
+      description: 'You can register again if seats remain.',
+    });
+    expect(revalidatePathMock).toHaveBeenCalledWith('/pulse');
+    expect(revalidatePathMock).toHaveBeenCalledWith(`/pulse/events/${EVENT_ID}`);
+  });
+
+  it('handles idempotent duplicate cancellations cleanly', async () => {
+    getUserMock.mockResolvedValue({ id: 'user-1' });
+    const rpcMock = vi.fn().mockResolvedValue({
+      data: { eventId: EVENT_ID, cancelled: false, previousStatus: 'cancelled', promoted: false },
+      error: null,
+    });
+    createClientMock.mockResolvedValue({ rpc: rpcMock });
+
+    const result = await cancelRegistrationAction(makeRegisterForm(EVENT_ID));
+
+    expect(result).toEqual({
+      ok: true,
+      title: 'Registration already cancelled',
+      tone: 'info',
+      description: 'No further changes were needed.',
+    });
+    expect(revalidatePathMock).toHaveBeenCalledWith('/pulse');
+    expect(revalidatePathMock).toHaveBeenCalledWith(`/pulse/events/${EVENT_ID}`);
+  });
+
+  it.each([
+    {
+      code: '42501',
+      expected: {
+        ok: false,
+        title: 'Not allowed',
+        description: 'You do not have permission to cancel this registration.',
+      },
+    },
+    {
+      code: 'P0002',
+      expected: {
+        ok: false,
+        title: 'Registration not found',
+        description: 'You are not registered for this event.',
+      },
+    },
+    {
+      code: 'P0001',
+      expected: {
+        ok: false,
+        title: 'Cannot cancel registration',
+        description: 'Attended registrations cannot be cancelled.',
+      },
+    },
+    {
+      code: 'XX000',
+      expected: {
+        ok: false,
+        title: 'Could not cancel registration',
+        description: 'Please try again in a moment.',
+      },
+    },
+  ])('maps RPC error $code to a safe message without revalidating', async ({ code, expected }) => {
+    getUserMock.mockResolvedValue({ id: 'user-1' });
+    const rpcMock = vi.fn().mockResolvedValue({
+      data: null,
+      error: { code, message: 'raw database error detail' },
+    });
+    createClientMock.mockResolvedValue({ rpc: rpcMock });
+
+    const result = await cancelRegistrationAction(makeRegisterForm(EVENT_ID));
+
+    expect(result).toEqual(expected);
+    expect(JSON.stringify(result)).not.toContain('raw database error detail');
+    expect(revalidatePathMock).not.toHaveBeenCalled();
   });
 });
