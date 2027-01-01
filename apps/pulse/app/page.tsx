@@ -21,7 +21,7 @@ import { CreateEventDrawer } from '../components/CreateEventDrawer';
 import { PulseEventBoard, type PulseEventRow } from '../components/PulseEventBoard';
 import { fetchRegisteredCounts } from '../lib/event-counts';
 import { loadCampusInboxPreview } from '../lib/inbox-preview';
-import { PULSE_NAV } from '../lib/nav';
+import { PULSE_COLOR, PULSE_NAV } from '../lib/nav';
 
 const PULSE_SORTS = ['title', 'starts_at', 'location', 'capacity'] as const;
 
@@ -77,13 +77,13 @@ export default async function PulseHome({
     });
 
   return (
-    <ModuleChrome title="Pulse" moduleId="pulse" color="#0369a1" homeHref="/pulse" currentPath="/pulse" nav={PULSE_NAV} permissions={permissions} {...inbox}>
+    <ModuleChrome title="Pulse" moduleId="pulse" color={PULSE_COLOR} homeHref="/pulse" currentPath="/pulse" nav={PULSE_NAV} permissions={permissions} {...inbox}>
       <LandingHero
         kicker="Pulse"
         title="Events"
         description="Browse campus events, register, and join the waiting list when a session is full."
         module="pulse"
-        color="#0369a1"
+        color={PULSE_COLOR}
         aside={
           <>
             <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/75">Calendar</p>
